@@ -1,0 +1,17 @@
+{
+ "name": "eruption-seasonality-v1",
+ "kind": "compete",
+ "workdir": "E:/MV2-Pursuit/work/20261215T073433Z-earth-planets/seasonality",
+ "image": "python:3.12",
+ "setup": ["pip install -q numpy"],
+ "run": [
+  "python -m unittest -v test_seasonality",
+  "python seasonality.py --out-dir /out --wait-minutes 120 > /out/season.txt 2>&1; echo EXIT=$? >> /out/season.txt; cat /out/season.txt"
+ ],
+ "network": true,
+ "data_urls": [],
+ "data_key": "gvp-eruptions",
+ "cpu": 1,
+ "memory_gb": 1.5,
+ "timeout_minutes": 240
+}

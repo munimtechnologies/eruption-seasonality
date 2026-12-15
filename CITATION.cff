@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "eruption-seasonality: a pre-registered out-of-sample test of the seasonality of volcanic eruption onsets (2000-2025)"
+abstract: "Pre-registered test of whether volcanic eruptions that began from 2000 to 2025 (Smithsonian Global Volcanism Program catalogue) still begin more often from November to March, as Mason et al. (2004) found for 1700-1999. Volcano-rotation null, bootstrap rate ratio, Pacific and small-eruption subsets. Carried out by AI agents working in MV2's name."
+authors:
+  - name: "MV2, Munim, Inc."
+    email: "mv2@munimtech.com"
+license: Apache-2.0
+repository-code: "https://github.com/munimtechnologies/eruption-seasonality"
+keywords:
+  - volcanology
+  - eruption seasonality
+  - pre-registration
+  - out-of-sample test
+  - Global Volcanism Program
+  - circular statistics
+references:
+  - type: article
+    title: "Seasonality of volcanic eruptions"
+    authors:
+      - family-names: Mason
+        given-names: B. G.
+      - family-names: Pyle
+        given-names: D. M.
+      - family-names: Dade
+        given-names: W. B.
+      - family-names: Jupp
+        given-names: T. E.
+    journal: "Journal of Geophysical Research"
+    volume: 109
+    year: 2004
+    doi: "10.1029/2002JB002293"
