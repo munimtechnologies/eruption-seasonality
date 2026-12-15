@@ -1,0 +1,62 @@
+{
+ "contract": "mv2-compete-result-v1",
+ "name": "eruption-seasonality-v1",
+ "id": "377512bfca24",
+ "field": "earth-planets",
+ "run": "20261215T073433Z-earth-planets",
+ "kind": "compete",
+ "status": "ok",
+ "reason": "",
+ "host": "blade",
+ "image": "python:3.12",
+ "started_at": "2026-12-15T08:27:08.374344+00:00",
+ "finished_at": "2026-12-15T08:33:17.845975+00:00",
+ "duration_seconds": 369,
+ "limits": {
+  "cpu": 1.0,
+  "memory_gb": 1.5,
+  "timeout_minutes": 240.0
+ },
+ "peak_memory_gb": null,
+ "network": {
+  "setup": true,
+  "run": true
+ },
+ "steps": [
+  {
+   "step": "setup-01-pip",
+   "cmd": "pip install -q numpy",
+   "exit": 0,
+   "seconds": 7
+  },
+  {
+   "step": "run-01-python",
+   "cmd": "python -m unittest -v test_seasonality",
+   "exit": 0,
+   "seconds": 2
+  },
+  {
+   "step": "run-02-python",
+   "cmd": "python seasonality.py --out-dir /out --wait-minutes 120 > /out/season.txt 2>&1; echo EXIT=$? >> /out/season.txt; cat /out/season.txt",
+   "exit": 0,
+   "seconds": 10
+  }
+ ],
+ "out_files": [
+  "gvp_holocene_eruptions_raw.csv",
+  "onsets_2000_2025.csv",
+  "run.log",
+  "season.txt",
+  "seasonality_summary.json"
+ ],
+ "out_files_total": 5,
+ "out_skipped": [],
+ "upload_skipped": [],
+ "summary_tail": "[run-02-python stdout] 2 volcanoes=48 W=115 (by month 116) frac=0.4228 (exp 0.4141) RR=1.036 CI95=[0.774, 1.381] p_rot=0.4072 p_binom=0.4079 rayleigh R=0.0064 p=0.9889 mean=10 Oct\nS3 GRADE NOT REPLICATED\nS4 vei0-2 n=779 volcanoes=191 W=315 (by month 318) frac=0.4044 (exp 0.4141) RR=0.961 CI95=[0.825, 1.113] p_rot=0.7231 p_binom=0.7213 rayleigh R=0.0331 p=0.4270 mean=10 May\nS4 GRADE NOT REPLICATED\nC0 1700-1999 n=4726 volcanoes=501 W=1753 (by month 1755) frac=0.3709 (exp 0.4141) RR=0.834 CI95=[0.777, 0.894] p_rot=1.0000 p_binom=1.0000 rayleigh R=0.1426 p=0.0000 mean=19 Jun\nT north n=537 volcanoes=127 W=221 (by month 223) frac=0.4115 (exp 0.4141) RR=0.990 p_rot=0.5662 p_binom=0.5642 rayleigh R=0.0248 p=0.7186 mean=07 Jun\nT south n=406 volcanoes=94 W=159 (by month 160) frac=0.3916 (exp 0.4141) RR=0.911 p_rot=0.8251 p_binom=0.8339 rayleigh R=0.0381 p=0.5551 mean=18 May\nT strict n=856 volcanoes=207 W=349 (by month 352) frac=0.4077 (exp 0.4141) RR=0.974 p_rot=0.6610 p_binom=0.6600 rayleigh R=0.0232 p=0.6304 mean=04 Jun\nPOWER S1 at RR 1.18: 0.812\nMONTHS T [84, 68, 82, 75, 84, 94, 81, 74, 71, 81, 84, 65]\nSUMMARY S1=NOT REPLICATED S2=18% EXCLUDED S3=NOT REPLICATED S4=NOT REPLICATED C0_sees_signal=False\nDONE\nEXIT=0\n",
+ "paths": {
+  "workdir": "/work (copy of E:\\MV2-Pursuit\\work\\20261215T073433Z-earth-planets\\seasonality)",
+  "out": "/out -> out/",
+  "data": "/data (docker volume mv2c-data-gvp-eruptions, kept for later jobs)"
+ },
+ "note": ""
+}

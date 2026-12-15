@@ -1,0 +1,21 @@
+{
+  "name": "eruption-seasonality-calib-v1",
+  "kind": "compete",
+  "workdir": "E:\\MV2-Pursuit\\work\\20261215T093627Z-earth-planets\\seasonality-calib",
+  "image": "python:3.12",
+  "setup": [
+    "pip install -q numpy",
+    "python -c \"import urllib.request; urllib.request.urlretrieve('https://raw.githubusercontent.com/munimtechnologies/eruption-seasonality/main/seasonality.py', 'seasonality.py')\"",
+    "python -c \"import hashlib; print('seasonality.py sha256', hashlib.sha256(open('seasonality.py','rb').read()).hexdigest())\""
+  ],
+  "run": [
+    "python -m unittest -v test_calib",
+    "python calib.py --out-dir /out > /out/calib.txt 2>&1; echo EXIT=$? >> /out/calib.txt; cat /out/calib.txt"
+  ],
+  "network": true,
+  "data_urls": [],
+  "data_key": "gvp-eruptions",
+  "cpu": 1,
+  "memory_gb": 1.5,
+  "timeout_minutes": 120
+}

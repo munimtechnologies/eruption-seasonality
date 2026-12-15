@@ -14,7 +14,10 @@ and has not been checked by a human expert. Code Apache-2.0; text and derived ta
 - 2026-12-15: rules written and published in [PREREG.md](PREREG.md) before any eruption record
   from 2000-2025 was downloaded. The sealed job (`sealed-job.json`) refuses to analyse anything
   unless PREREG.md is public here byte for byte.
-- Results: not yet computed.
+- 2026-12-15 (v0.1.0): graded, see [findings/2026-12-15-graded.md](findings/2026-12-15-graded.md) and
+  `results/v1/`. S1 NOT REPLICATED (RR 0.955, CI 0.839-1.086), S2 "18% EXCLUDED", S3 and S4 NOT
+  REPLICATED. The report-only calibration C0 on 1700-1999 did not show the published winter excess
+  either (RR 0.834, a deficit), so the out-of-sample null must be read with that in mind.
 
 ## Files
 
