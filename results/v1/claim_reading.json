@@ -1,0 +1,28 @@
+{
+ "what": "Expected Nov-Mar rate ratio under two readings of Mason et al. (2004)'s 18%; report only",
+ "computed_by": "by hand on 2026-12-15 from the formulas in analysis/claim_reading.py; the script and its test (analysis/test_claim_reading.py) recompute every value, and a sealed run is queued (claim-reading-v1)",
+ "window_share": 0.4140999315537303,
+ "window_center_year_fraction": 0.0400411,
+ "observed_2000_2025": {
+  "RR": 0.9549784947814983,
+  "RR_ci95": [0.8387660752087446, 1.0859762264408348],
+  "rayleigh_R": 0.030098935018766867,
+  "rayleigh_Z": 0.8543069735759052
+ },
+ "rayleigh_Z_crit_p05_large_n": 2.996,
+ "rr_table": [
+  {"reading": "amplitude (+-18%)", "a": 0.18, "peak": "about 15 Jan", "offset_days_from_15_jan": 0.0, "expected_RR": 1.2513, "excluded_by_S1_upper_95": true},
+  {"reading": "amplitude (+-18%)", "a": 0.18, "peak": "about 15 Feb", "offset_days_from_15_jan": 31.0, "expected_RR": 1.2133, "excluded_by_S1_upper_95": true},
+  {"reading": "amplitude (+-18%)", "a": 0.18, "peak": "about 1 Mar", "offset_days_from_15_jan": 45.0, "expected_RR": 1.1745, "excluded_by_S1_upper_95": true},
+  {"reading": "amplitude (+-18%)", "a": 0.18, "peak": "about 15 Mar", "offset_days_from_15_jan": 59.0, "expected_RR": 1.1264, "excluded_by_S1_upper_95": true},
+  {"reading": "range (+-9%)", "a": 0.09, "peak": "about 15 Jan", "offset_days_from_15_jan": 0.0, "expected_RR": 1.1194, "excluded_by_S1_upper_95": true},
+  {"reading": "range (+-9%)", "a": 0.09, "peak": "about 15 Feb", "offset_days_from_15_jan": 31.0, "expected_RR": 1.1022, "excluded_by_S1_upper_95": true},
+  {"reading": "range (+-9%)", "a": 0.09, "peak": "about 1 Mar", "offset_days_from_15_jan": 45.0, "expected_RR": 1.0842, "excluded_by_S1_upper_95": false},
+  {"reading": "range (+-9%)", "a": 0.09, "peak": "about 15 Mar", "offset_days_from_15_jan": 59.0, "expected_RR": 1.0616, "excluded_by_S1_upper_95": false}
+ ],
+ "rayleigh_table": [
+  {"reading": "amplitude (+-18%)", "a": 0.18, "R": 0.09, "expected_Z_n943": 7.638},
+  {"reading": "range (+-9%)", "a": 0.09, "R": 0.045, "expected_Z_n943": 1.91}
+ ],
+ "note": "Assumes one global cosine cycle and a northern late-winter peak; a hemisphere-dependent phase (press summary: Feb-Mar north, Aug-Sep south) would lower the pooled RR further. Rayleigh Z treats onsets as independent; repeat eruptions at one volcano make it approximate."
+}
