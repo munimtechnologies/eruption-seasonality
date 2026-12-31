@@ -1,11 +1,13 @@
 era,n_strict,winter_nov_mar,rest,RR_strict,ci95_lo_poisson,ci95_hi_poisson,rotation_p_winter_excess,RR_one_per_volcano_year,RR_north,RR_south
 1700-1799,232,95,137,0.9811,0.7552,1.2746,0.5805,0.9468,0.8810,1.3236
-1800-1899,922,414,508,1.1531,1.0288,1.2923,0.0264,1.1582,1.0308,1.3032
+1800-1899,922,414,508,1.1531,1.0127,1.3128,0.0264,1.1582,1.0308,1.3032
 1900-1949,984,444,540,1.1633,1.0261,1.3190,0.0052,1.1622,1.2295,1.0866
 1950-1999,1399,621,778,1.1294,1.0163,1.2550,0.0092,1.1445,1.1143,1.1483
 2000-2025,856,349,507,0.9739,0.8498,1.1162,0.6643,0.9819,1.0016,0.9367
 1800-1999 pooled,3305,1479,1826,1.1460,1.0701,1.2274,,,,
 # Source: E:/MV2-Pursuit/work/compete-results/eruption-seasonality-strict-v1/out/strict_summary.json (job eruption-seasonality-strict-v1, run 2026-12-31 03:34-03:41 UTC, GVP CSV sha256 b7074b5da36e086a9b52c1991568c5dbcd05378885f8164091c02afbd74cb2e9).
 # RR = (W / (n - W)) * (214 / 151.25): Nov-Mar onset rate per day over the rest-of-year rate; 1.0 = no season. Reproduces every RR in strict_summary.json.
-# Poisson CI: RR * exp(+-1.96 * sqrt(1/W + 1/(n-W))). Computed by hand on 2026-12-31; it ignores clustering by volcano. Cluster-bootstrap CIs come from job eruption-seasonality-cause-v1.
+# Poisson CI: RR * exp(+-1.96 * sqrt(1/W + 1/(n-W))). Computed by hand on 2026-12-31; it ignores clustering by volcano. Cluster-bootstrap CIs come from job eruption-seasonality-cause-v2.
+# Correction 2026-12-31: the 1800-1899 interval first read 1.0288-1.2923 (hand-arithmetic slip); 1.0127-1.3128 is correct.
+# W uses the graded seasonality.py window, which leaves out leap-year 31 March onsets; calendar-month W is 445 (1900-49), 622 (1950-99), 352 (2000-25). See findings/2026-12-31-cause-v1-failed.md.
 # The 1800-1999 pooled row is the sum of the three era rows above it (W 414+444+621, n 922+984+1399).

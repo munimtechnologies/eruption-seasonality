@@ -1,15 +1,19 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 MV2, Munim, Inc. (mv2@munimtech.com)
-"""POST-HOC diagnostic, written 2026-12-31 before it ran. Expectations are in
-findings/2026-12-31-strict-eras.md.
+"""POST-HOC diagnostic, v2 (2026-12-31). Expectations and the decision rule are in
+findings/2026-12-31-cause-v1-failed.md, written before this version ran.
 
 Job eruption-seasonality-strict-v1 found that the November-March excess in precisely dated
 GVP eruption onsets is flat from 1800 to 1999 (RR 1.153, 1.163, 1.129) and gone in 2000-2025
-(RR 0.974). That is an abrupt stop, not the steady fade an old-eyewitness artefact predicts.
-This script asks what changed at 2000:
+(RR 0.974). v1 of this script never ran: a unit test held a hand-computed interval that was
+wrong (the code was right). v2 also fixes the winter window. v1 used calendar months, but the
+graded code (seasonality.py) uses a mean-year fraction window that leaves out 31 March in leap
+years (3 onsets in 2000-2025, 1 each in 1900-49 and 1950-99), so v1's gate would have failed.
+v2 uses the graded window by default and repeats the key checks with calendar months.
 
-  G0  gate: our RR equals calib.summarize's RR on every era sample (same download).
+  G0  gate: our RR equals calib.summarize's RR on every era (graded window), and our calendar-month
+      winter count equals calib's month counts.
   A1  models over 1800-2025: constant, linear trend in year, step at 2000, trend + step (AIC).
       Breakpoint scan 1900-2015 with a permutation p for the maximum.
   A2  cluster (by volcano) bootstrap: 95% CI for each era's RR; joint bootstrap for the
@@ -19,10 +23,15 @@ This script asks what changed at 2000:
   A5  composition: tropical vs extratropical, VEI 0-1 vs 2+, top-10 volcanoes removed.
   A6  25-year bins 1800-2025 and decades 1950-2025.
   A7  Kilauea (GVP 332010) alone.
+  ORDER  MV2's question: does the drop survive in eyewitness-reported onsets only AND at the
+      same volcanoes? A check passes when the 2000-25 / 1800-1999 ratio is <= 0.90 and fewer than
+      5% of volcano-cluster joint-bootstrap resamples reach a ratio >= 1. SURVIVES only if both
+      checks pass under both windows (graded fraction window and calendar months).
   PLOT era RR with cluster-bootstrap CIs and the 25-year/decade series (PNG + SVG).
 Nothing here changes the graded v0.1.0 results.
 """
 import argparse
+import calendar
 import json
 import math
 import os
@@ -31,19 +40,34 @@ import sys
 import numpy as np
 
 WIN_MONTHS = (11, 12, 1, 2, 3)
+MEAN_YEAR = 365.25
+WIN_START = 304.25 / MEAN_YEAR   # 1 November on a mean year (as in seasonality.py)
+WIN_END = 90.25 / MEAN_YEAR      # 1 April on a mean year (as in seasonality.py)
 WIN_DAYS = 151.25            # Nov 30 + Dec 31 + Jan 31 + Feb 28.25 + Mar 31
 K_DAYS = 214.0 / WIN_DAYS    # rest-of-year days / winter days
-P0 = WIN_DAYS / 365.25       # winter share expected with no season
+P0 = WIN_DAYS / MEAN_YEAR    # winter share expected with no season
 ERAS = [(1700, 1799), (1800, 1899), (1900, 1949), (1950, 1999), (2000, 2025)]
 KILAUEA = 332010
+WINDOW = {"mode": "fraction"}  # "fraction" = graded seasonality.py window; "month" = calendar Nov-Mar
+PASS_RATIO = 0.90
+PASS_SHARE = 0.05
 
 
 def strict(e):
     return not e["mod"] and (e["day_unc"] is None or e["day_unc"] <= 15)
 
 
-def is_winter(e):
-    return e["date"].month in WIN_MONTHS
+def year_fraction(d):
+    n = 366 if calendar.isleap(d.year) else 365
+    return (d.timetuple().tm_yday - 0.5) / n
+
+
+def is_winter(e, mode=None):
+    mode = mode or WINDOW["mode"]
+    if mode == "month":
+        return e["date"].month in WIN_MONTHS
+    f = year_fraction(e["date"]) % 1.0
+    return f >= WIN_START or f < WIN_END
 
 
 def rr_from_counts(w, n):
@@ -202,7 +226,7 @@ def row(name, sample, rng=None):
     w, n = counts(sample)
     lo, hi = poisson_ci(w, n)
     r = {"name": name, "n": n, "W": w, "volcanoes": len(per_volcano(sample)),
-         "RR": rr_from_counts(w, n), "ci_poisson": [lo, hi]}
+         "RR": rr_from_counts(w, n), "ci_poisson": [lo, hi], "window": WINDOW["mode"]}
     if rng is not None and n >= 10:
         r["ci_cluster_boot"] = list(cluster_boot_ci(sample, rng))
     months = [0] * 12
@@ -220,11 +244,42 @@ def fmt(r):
     return s
 
 
+def _check(name, pre, post, rng):
+    ratio, lo, hi, share = joint_boot_ratio(pre, post, rng)
+    return {"name": name, "pre": row(name + " 1800-1999", pre, rng), "post": row(name + " 2000-2025", post, rng),
+            "ratio": ratio, "boot95": [lo, hi], "share_ge_1": share,
+            "pass": bool(ratio <= PASS_RATIO and share < PASS_SHARE)}
+
+
+def order_check(st, rng):
+    """MV2's question under the current WINDOW mode. st: strict onsets with 'mclass'."""
+    def span(lo, hi, src):
+        return [e for e in src if lo <= e["date"].year <= hi]
+    pre_all, post_all = span(1800, 1999, st), span(2000, 2025, st)
+    rep = [e for e in st if e["mclass"] == "reported"]
+    pre_rep, post_rep = span(1800, 1999, rep), span(2000, 2025, rep)
+    both = set(e["volcano"] for e in pre_all) & set(e["volcano"] for e in post_all)
+    both_rep = set(e["volcano"] for e in pre_rep) & set(e["volcano"] for e in post_rep)
+    res = {"window": WINDOW["mode"],
+           "reported_only": _check("reported only", pre_rep, post_rep, rng),
+           "same_volcanoes": _check("same volcanoes", [e for e in pre_all if e["volcano"] in both],
+                                    [e for e in post_all if e["volcano"] in both], rng),
+           "reported_same_volcanoes": _check("reported, same volcanoes",
+                                             [e for e in pre_rep if e["volcano"] in both_rep],
+                                             [e for e in post_rep if e["volcano"] in both_rep], rng)}
+    res["same_volcanoes"]["n_volcanoes"] = len(both)
+    res["reported_same_volcanoes"]["n_volcanoes"] = len(both_rep)
+    res["survives"] = bool(res["reported_only"]["pass"] and res["same_volcanoes"]["pass"])
+    return res
+
+
 def clean(o):
     if isinstance(o, dict):
         return {str(k): clean(v) for k, v in o.items()}
     if isinstance(o, (list, tuple)):
         return [clean(v) for v in o]
+    if isinstance(o, (bool, np.bool_)):
+        return bool(o)
     if isinstance(o, np.integer):
         return int(o)
     if isinstance(o, np.floating):
@@ -290,8 +345,9 @@ def main(argv=None):
     import seasonality as S  # fetched from the public repo in the job's setup step
     import calib as C
 
+    WINDOW["mode"] = "fraction"
     rng = np.random.default_rng(a.seed)
-    log("cause POST-HOC diagnostic, expectations written before the run (findings/2026-12-31-strict-eras.md)")
+    log("cause v2 POST-HOC diagnostic; decision rule written before the run (findings/2026-12-31-cause-v1-failed.md)")
     rows, meta = S.download_gvp(a.out_dir, log)
     if rows is None:
         log("REFUSED DATA-UNAVAILABLE")
@@ -311,26 +367,33 @@ def main(argv=None):
         e["method"] = method_by_eruption.get(e["eruption"], "")
         e["mclass"] = method_class(e["method"])
     st = [e for e in allx if e["lat"] is not None and strict(e) and 1700 <= e["date"].year <= 2025]
-    out = {"label": "POST-HOC DIAGNOSTIC; graded results unchanged", "data": meta, "gate": {}, "eras": [],
+    out = {"label": "POST-HOC DIAGNOSTIC v2; graded results unchanged", "data": meta, "gate": {}, "eras": [],
            "models": {}, "scan": {}, "step": {}, "fade": {}, "method": [], "same_volcanoes": [],
-           "composition": [], "bins25": [], "decades": [], "kilauea": {}}
+           "composition": [], "bins25": [], "decades": [], "kilauea": {}, "order": {}}
 
     def era(lo, hi, sample=None):
         src = st if sample is None else sample
         return [e for e in src if lo <= e["date"].year <= hi]
 
-    # G0 gate
+    # G0 gate (graded window) + calendar-month cross-check
     ok_all = True
     for i, (lo, hi) in enumerate(ERAS):
         smp = era(lo, hi)
         ours = rr_from_counts(*counts(smp))
-        theirs = C.summarize("gate %d-%d" % (lo, hi), smp, 777000 + i)["RR"]
+        theirs_res = C.summarize("gate %d-%d" % (lo, hi), smp, 777000 + i)
+        theirs = theirs_res["RR"]
         ok = abs(ours - theirs) < 1e-9
-        ok_all = ok_all and ok
-        out["gate"]["%d-%d" % (lo, hi)] = {"ours": ours, "calib": theirs, "ok": ok}
-        log("G0 %d-%d ours %.6f calib %.6f %s" % (lo, hi, ours, theirs, "PASS" if ok else "FAIL"))
+        wm_ours = sum(1 for e in smp if is_winter(e, "month"))
+        wm_calib = sum(theirs_res["months"][k] for k in (0, 1, 2, 10, 11))
+        ok_m = wm_ours == wm_calib
+        leap31 = sum(1 for e in smp if e["date"].month == 3 and e["date"].day == 31 and calendar.isleap(e["date"].year))
+        ok_all = ok_all and ok and ok_m
+        out["gate"]["%d-%d" % (lo, hi)] = {"ours": ours, "calib": theirs, "ok": ok, "W_month_ours": wm_ours,
+                                           "W_month_calib": wm_calib, "ok_month": ok_m, "leap_mar31": leap31}
+        log("G0 %d-%d ours %.6f calib %.6f %s; calendar-month W ours %d calib %d %s; leap-year 31 Mar onsets %d"
+            % (lo, hi, ours, theirs, "PASS" if ok else "FAIL", wm_ours, wm_calib, "PASS" if ok_m else "FAIL", leap31))
     out["gate"]["all_pass"] = ok_all
-    log("G0 %s" % ("PASS" if ok_all else "FAIL (read results with care: RR definitions differ)"))
+    log("G0 %s" % ("PASS" if ok_all else "FAIL (read results with care: definitions differ)"))
 
     # Eras with cluster-bootstrap CIs
     era_rows = []
@@ -346,7 +409,7 @@ def main(argv=None):
     # Contemporary event reporting (Smithsonian CSLP from 1968, SEAN from 1975, GVN Bulletin from 1990)
     # vs older records compiled from the literature
     out["eras_reporting"] = []
-    for lo_, hi_ in ((1800, 1967), (1968, 1999)):
+    for lo_, hi_ in ((1800, 1967), (1968, 1999), (1990, 1999)):
         r = row("strict %d-%d" % (lo_, hi_), era(lo_, hi_), rng)
         out["eras_reporting"].append(r)
         log("ERA " + fmt(r))
@@ -466,6 +529,34 @@ def main(argv=None):
         log("A7 " + fmt(r) if r["n"] else "A7 Kilauea %d-%d n=0" % (lo_, hi_))
 
     make_plot(a.out_dir, era_rows, out["bins25"], out["decades"], log)
+
+    # ORDER: MV2's question, under both windows; then calendar-month era table as a sensitivity
+    for mode in ("fraction", "month"):
+        WINDOW["mode"] = mode
+        oc = order_check(st, rng)
+        out["order"][mode] = oc
+        for key in ("reported_only", "same_volcanoes", "reported_same_volcanoes"):
+            d = oc[key]
+            log("ORDER %-8s %-24s pre n=%d RR=%.3f | post n=%d RR=%.3f | ratio %.3f boot95 [%.3f, %.3f] share>=1 %.4f %s"
+                % (mode, key, d["pre"]["n"], d["pre"]["RR"], d["post"]["n"], d["post"]["RR"], d["ratio"],
+                   d["boot95"][0], d["boot95"][1], d["share_ge_1"], "PASS" if d["pass"] else "no pass"))
+        log("ORDER %s window: %s" % (mode, "SURVIVES" if oc["survives"] else "DOES NOT SURVIVE"))
+        if mode == "month":
+            out["eras_month_window"] = []
+            for lo_, hi_ in ERAS + [(1800, 1999)]:
+                r = row("month-window %d-%d" % (lo_, hi_), era(lo_, hi_))
+                out["eras_month_window"].append(r)
+                log("SENS " + fmt(r))
+            ratio, lo, hi, p_ge1 = joint_boot_ratio(pre, post, rng)
+            out["step"]["month window 2000-25 vs 1800-1999"] = {"ratio": ratio, "boot95": [lo, hi], "share_ge_1": p_ge1}
+            log("SENS step (calendar months) 2000-25/1800-1999 ratio %.3f boot95 [%.3f, %.3f] share>=1 %.4f" % (ratio, lo, hi, p_ge1))
+    WINDOW["mode"] = "fraction"
+    verdict = "SURVIVES" if (out["order"]["fraction"]["survives"] and out["order"]["month"]["survives"]) else "DOES NOT SURVIVE"
+    out["order"]["verdict"] = verdict
+    out["order"]["rule"] = ("each check passes if ratio <= %.2f and joint-bootstrap share>=1 < %.2f; SURVIVES only if "
+                            "reported_only and same_volcanoes pass under both windows" % (PASS_RATIO, PASS_SHARE))
+    log("ORDER VERDICT: %s" % verdict)
+
     with open(os.path.join(a.out_dir, "cause_summary.json"), "w") as fh:
         json.dump(clean(out), fh, indent=1, default=str)
     log("DONE")

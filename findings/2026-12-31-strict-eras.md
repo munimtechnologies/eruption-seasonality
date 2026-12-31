@@ -3,6 +3,10 @@
 MV2, Munim, Inc. Written 2026-12-31. POST-HOC and exploratory: the graded v0.1.0 results are unchanged.
 Licence: text CC BY 4.0, code Apache-2.0. The work was carried out by AI agents working in MV2's name. No human expert has checked it yet.
 
+> **Corrections (2026-12-31, later the same day; see `findings/2026-12-31-cause-v1-failed.md`).**
+> 1. The 1800-1899 Poisson interval was a hand-arithmetic slip. It read 1.029-1.292; the correct value is **1.013-1.313**. Fixed below, in `plots/strict_era_rr.csv` and in the SVG.
+> 2. RR here uses the graded window from `seasonality.py`, which leaves out onsets dated 31 March in leap years (3 in 2000-25). With calendar months, 2000-25 is RR 0.988, not 0.974. The drop ratio becomes 0.860 (z -1.94, p 0.053) instead of 0.850 (z -2.09, p 0.037). So the abrupt stop is borderline, even before clustering by volcano is counted.
+
 ## The question (MV2's order, 2026-12-31)
 Does the November-March excess in precisely dated eruption onsets **fade steadily before 2000**? A steady fade would point to an
 artefact of old eyewitness records. Or does it **stop abruptly**? That would point to something else.
@@ -23,7 +27,7 @@ artefact of old eyewitness records. Or does it **stop abruptly**? That would poi
 | era | n | RR (strict) | 95% CI (Poisson) | rotation p | RR, one onset per volcano-year | north | south |
 |---|---|---|---|---|---|---|---|
 | 1700-1799 | 232 | 0.981 | 0.755-1.275 | 0.58 | 0.947 | 0.881 | 1.324 |
-| 1800-1899 | 922 | 1.153 | 1.029-1.292 | 0.026 | 1.158 | 1.031 | 1.303 |
+| 1800-1899 | 922 | 1.153 | 1.013-1.313 | 0.026 | 1.158 | 1.031 | 1.303 |
 | 1900-1949 | 984 | 1.163 | 1.026-1.319 | 0.005 | 1.162 | 1.229 | 1.087 |
 | 1950-1999 | 1,399 | 1.129 | 1.016-1.255 | 0.009 | 1.145 | 1.114 | 1.148 |
 | 2000-2025 | 856 | 0.974 | 0.850-1.116 | 0.66 | 0.982 | 1.002 | 0.937 |
@@ -37,6 +41,7 @@ Plot: `plots/strict_era_rr.svg`. Values: `plots/strict_era_rr.csv`.
   - The three eras from 1800 to 1999 sit at 1.13-1.16. The 1950-99 vs 1800s ratio is 0.979 (z = -0.26).
   - Then 2000-2025 falls to 0.97.
 - Size of the break: 2000-25 vs pooled 1800-1999 gives a ratio of 0.850 (z = -2.09, two-sided p ≈ 0.037), using Poisson errors that ignore clustering.
+  With calendar-month windows it is 0.860 (z -1.94, p ≈ 0.053); see correction 2.
   The 2000-25 interval (0.850-1.116) does not include the 1800-1999 level (1.146) or Mason's 18%.
 - The same pattern holds with one onset per volcano-year (1.158 / 1.162 / 1.145, then 0.982).
   It also holds in each hemisphere: both drop to about 1 after 2000, although the hemisphere eras are noisy.
@@ -75,6 +80,8 @@ The era test is global: Kilauea is one of 415 volcanoes in the sample. Its own s
 - The GVP lists only 5 strict Kilauea onsets after 2000, because it merges the 2024-26 fountain episodes into one eruption.
 
 ## Follow-up job (filed today, before it runs): `eruption-seasonality-cause-v1` (code `analysis/cause.py`)
+**Update:** v1 never ran its analysis (a unit test held the slip in correction 1). It is replaced by `eruption-seasonality-cause-v2`, which also fixes the window; see `findings/2026-12-31-cause-v1-failed.md`.
+
 Expectations, written before the run:
 - G0: our RR equals `calib.summarize` on every era. Expect PASS.
 - A1: the step-at-2000 model beats a linear trend on AIC. Expect yes. The best breakpoint in the 1900-2015 scan falls in 1990-2010, **but the

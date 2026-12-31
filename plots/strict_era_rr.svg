@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="720" height="470" viewBox="0 0 720 470" font-family="Helvetica, Arial, sans-serif">
-  <!-- SPDX-License-Identifier: CC-BY-4.0. MV2, Munim, Inc. Values: plots/strict_era_rr.csv (from results/strict-v1/strict_summary.json). Hand-drawn SVG, 2026-12-31. -->
+  <!-- SPDX-License-Identifier: CC-BY-4.0. MV2, Munim, Inc. Values: plots/strict_era_rr.csv (from results/strict-v1/strict_summary.json). Hand-drawn SVG, 2026-12-31; 1800-1899 interval corrected the same day (1.0127-1.3128). -->
   <rect x="0" y="0" width="720" height="470" fill="#ffffff"/>
   <text x="360" y="24" font-size="16" font-weight="bold" text-anchor="middle">Nov-Mar excess in volcanic eruption onsets, by era</text>
   <text x="360" y="44" font-size="12" text-anchor="middle" fill="#444">Precisely dated GVP onsets (no date modifier, day uncertainty at most 15 d). RR = Nov-Mar rate / rest-of-year rate</text>
@@ -43,7 +43,7 @@
   <!-- strict: 95% Poisson CI bars + filled points (x = centre - 8) -->
   <g stroke="#2c7fb8" stroke-width="2">
     <line x1="132" y1="336.34" x2="132" y2="113.74"/>
-    <line x1="252" y1="219.09" x2="252" y2="106.16"/>
+    <line x1="252" y1="225.97" x2="252" y2="97.35"/>
     <line x1="372" y1="220.24" x2="372" y2="94.71"/>
     <line x1="492" y1="224.44" x2="492" y2="122.14"/>
     <line x1="612" y1="295.80" x2="612" y2="181.63"/>
@@ -92,5 +92,5 @@
   <text x="106" y="424" font-size="11">all precisely dated onsets, 95% Poisson CI (ignores clustering by volcano)</text>
   <circle cx="96" cy="440" r="4" fill="#fff" stroke="#e67e22" stroke-width="2"/>
   <text x="106" y="444" font-size="11">one onset per volcano-year</text>
-  <text x="96" y="462" font-size="10" fill="#555">p = rotation test for a winter excess. Not a steady fade: flat 1800-1999, then gone after 2000 (2000-25 vs 1800-1999: ratio 0.85, z -2.09). POST-HOC.</text>
+  <text x="96" y="462" font-size="10" fill="#555">p = rotation test. Flat 1800-1999, lower after 2000 (ratio 0.85, z -2.09; 0.86, z -1.94 with calendar months). POST-HOC.</text>
 </svg>

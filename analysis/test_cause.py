@@ -8,11 +8,17 @@ import numpy as np
 import cause as K
 
 
-def ev(y, m, volcano=1, mod="", unc=None):
-    return {"date": date(y, m, 15), "volcano": volcano, "mod": mod, "day_unc": unc}
+def ev(y, m, volcano=1, mod="", unc=None, d=15, mclass="reported"):
+    return {"date": date(y, m, d), "volcano": volcano, "mod": mod, "day_unc": unc, "mclass": mclass}
 
 
 class T(unittest.TestCase):
+    def setUp(self):
+        K.WINDOW["mode"] = "fraction"
+
+    def tearDown(self):
+        K.WINDOW["mode"] = "fraction"
+
     def test_rr_matches_strict_v1(self):
         # strict 1800-1899 all in strict-v1: W=414, n=922, RR=1.1530682631613196
         self.assertAlmostEqual(K.rr_from_counts(414, 922), 1.1530682631613196, places=9)
@@ -30,7 +36,23 @@ class T(unittest.TestCase):
         self.assertFalse(K.strict(ev(1900, 1, mod="?")))
 
     def test_winter(self):
-        self.assertEqual([m for m in range(1, 13) if K.is_winter(ev(1900, m))], [1, 2, 3, 11, 12])
+        for mode in ("fraction", "month"):
+            K.WINDOW["mode"] = mode
+            self.assertEqual([m for m in range(1, 13) if K.is_winter(ev(1900, m))], [1, 2, 3, 11, 12])
+
+    def test_window_edges(self):
+        # The graded window (seasonality.py) leaves out 31 March in leap years only.
+        self.assertFalse(K.is_winter(ev(2004, 3, d=31), "fraction"))
+        self.assertTrue(K.is_winter(ev(2004, 3, d=31), "month"))
+        self.assertTrue(K.is_winter(ev(2003, 3, d=31), "fraction"))
+        self.assertTrue(K.is_winter(ev(2004, 3, d=30), "fraction"))
+        for y in (2003, 2004):
+            for mode in ("fraction", "month"):
+                self.assertFalse(K.is_winter(ev(y, 10, d=31), mode))
+                self.assertTrue(K.is_winter(ev(y, 11, d=1), mode))
+                self.assertTrue(K.is_winter(ev(y, 12, d=31), mode))
+                self.assertTrue(K.is_winter(ev(y, 1, d=1), mode))
+                self.assertFalse(K.is_winter(ev(y, 4, d=1), mode))
 
     def test_method_class(self):
         self.assertEqual(K.method_class("Observations: Reported"), "reported")
@@ -39,11 +61,15 @@ class T(unittest.TestCase):
         self.assertEqual(K.method_class(""), "other")
 
     def test_poisson_ci_brackets(self):
+        # RR * exp(+-1.96 * sqrt(1/414 + 1/508)). v1 of this test held 1.0288/1.2923, a hand-arithmetic slip.
         lo, hi = K.poisson_ci(414, 922)
         self.assertLess(lo, K.rr_from_counts(414, 922))
         self.assertGreater(hi, K.rr_from_counts(414, 922))
-        self.assertAlmostEqual(lo, 1.0288, places=3)
-        self.assertAlmostEqual(hi, 1.2923, places=3)
+        self.assertAlmostEqual(lo, 1.0127, places=3)
+        self.assertAlmostEqual(hi, 1.3128, places=3)
+        lo, hi = K.poisson_ci(349, 856)
+        self.assertAlmostEqual(lo, 0.8498, places=3)
+        self.assertAlmostEqual(hi, 1.1162, places=3)
 
     def test_scan_finds_step(self):
         rng = np.random.default_rng(1)
@@ -88,6 +114,35 @@ class T(unittest.TestCase):
         self.assertLessEqual(blo, ratio)
         self.assertGreaterEqual(bhi, ratio)
         self.assertGreaterEqual(share, 0.0)
+
+    @staticmethod
+    def _synthetic(post_cut):
+        # 37 volcanoes x 20 onsets per period. Every volcano gets the same winter count
+        # (12/20 before; post_cut*2/20 after), so the bootstrap ratio is the same in every resample.
+        st = []
+        for i in range(37 * 20):
+            v = i % 37
+            st.append(ev(1900, 1 if (7 * i) % 10 < 6 else 6, volcano=v))
+            st.append(ev(2010, 1 if (7 * i) % 10 < post_cut else 6, volcano=v))
+        st.append(ev(1950, 6, volcano=99, mclass="instrumental"))
+        return st
+
+    def test_order_check_drop(self):
+        rng = np.random.default_rng(5)
+        res = K.order_check(self._synthetic(3), rng)
+        self.assertEqual(res["same_volcanoes"]["n_volcanoes"], 37)
+        self.assertAlmostEqual(res["reported_only"]["ratio"], (6 / 14) / (12 / 8), places=9)
+        self.assertEqual(res["reported_only"]["share_ge_1"], 0.0)
+        self.assertTrue(res["reported_only"]["pass"])
+        self.assertTrue(res["same_volcanoes"]["pass"])
+        self.assertTrue(res["survives"])
+
+    def test_order_check_no_drop(self):
+        rng = np.random.default_rng(6)
+        res = K.order_check(self._synthetic(6), rng)
+        self.assertAlmostEqual(res["reported_only"]["ratio"], 1.0, places=9)
+        self.assertFalse(res["reported_only"]["pass"])
+        self.assertFalse(res["survives"])
 
 
 if __name__ == "__main__":
