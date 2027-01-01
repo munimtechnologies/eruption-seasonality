@@ -1,0 +1,101 @@
+cause v2 POST-HOC diagnostic; decision rule written before the run (findings/2026-12-31-cause-v1-failed.md)
+DATA csv rows=11113 bytes=2177552 sha256=61e0c1daf0326b9c7433c1df3714b0a8f5bf8537b9afd2c758963c6fcf699f6c downloaded=2026-12-31T07:33:21Z url=https://webservices.volcano.si.edu/geoserver/GVP-VOTW/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=GVP-VOTW:Smithsonian_VOTW_Holocene_Eruptions&outputFormat=csv
+DATA sha256 61e0c1daf0326b9c7433c1df3714b0a8f5bf8537b9afd2c758963c6fcf699f6c (strict-v1 used b7074b5da36e086a9b52c1991568c5dbcd05378885f8164091c02afbd74cb2e9)
+G0 1700-1799 ours 0.981118 calib 0.981118 PASS; calendar-month W ours 95 calib 95 PASS; leap-year 31 Mar onsets 0
+G0 1800-1899 ours 1.153068 calib 1.153068 PASS; calendar-month W ours 414 calib 414 PASS; leap-year 31 Mar onsets 0
+G0 1900-1949 ours 1.163343 calib 1.163343 PASS; calendar-month W ours 445 calib 445 PASS; leap-year 31 Mar onsets 1
+G0 1950-1999 ours 1.129355 calib 1.129355 PASS; calendar-month W ours 622 calib 622 PASS; leap-year 31 Mar onsets 1
+G0 2000-2025 ours 0.973948 calib 0.973948 PASS; calendar-month W ours 352 calib 352 PASS; leap-year 31 Mar onsets 3
+G0 PASS
+ERA strict 1700-1799                               n=  232 W=   95 volc=  98 RR=0.981 poisson95=[0.755, 1.275] boot95=[0.745, 1.272]
+ERA strict 1800-1899                               n=  922 W=  414 volc= 227 RR=1.153 poisson95=[1.013, 1.313] boot95=[0.988, 1.340]
+ERA strict 1900-1949                               n=  984 W=  444 volc= 240 RR=1.163 poisson95=[1.026, 1.319] boot95=[1.024, 1.321]
+ERA strict 1950-1999                               n= 1399 W=  621 volc= 278 RR=1.129 poisson95=[1.016, 1.255] boot95=[1.007, 1.258]
+ERA strict 2000-2025                               n=  856 W=  349 volc= 207 RR=0.974 poisson95=[0.850, 1.116] boot95=[0.844, 1.118]
+ERA strict 1800-1999                               n= 3305 W= 1479 volc= 401 RR=1.146 poisson95=[1.070, 1.227] boot95=[1.060, 1.235]
+ERA strict 1800-1967                               n= 2435 W= 1096 volc= 355 RR=1.158 poisson95=[1.069, 1.254] boot95=[1.063, 1.256]
+ERA strict 1968-1999                               n=  870 W=  383 volc= 231 RR=1.113 poisson95=[0.973, 1.272] boot95=[0.958, 1.286]
+ERA strict 1990-1999                               n=  258 W=  117 volc= 126 RR=1.174 poisson95=[0.919, 1.500] boot95=[0.963, 1.468]
+A1 1800-2025 constant        ll=-2853.47 aic=5708.93 beta=['-0.2439']
+A1 1800-2025 trend           ll=-2852.42 aic=5708.85 beta=['-0.2080', '-0.0798']
+A1 1800-2025 step2000        ll=-2851.27 aic=5706.54 beta=['-0.2108', '-0.1627']
+A1 1800-2025 trend+step2000  ll=-2851.25 aic=5708.49 beta=['-0.2065', '-0.0154', '-0.1497']
+A1 1700-2025 constant        ll=-3010.85 aic=6023.70 beta=['-0.2503']
+A1 1700-2025 trend           ll=-3010.68 aic=6025.37 beta=['-0.2415', '-0.0252']
+A1 1700-2025 step2000        ll=-3008.90 aic=6021.79 beta=['-0.2209', '-0.1526']
+A1 1700-2025 trend+step2000  ll=-3008.72 aic=6023.45 beta=['-0.2258', '0.0303', '-0.1817']
+A1 scan best cut 2003 llr 2.450 (llr at 2000 2.195); permutation p for the max over 1900-2015: 0.2358
+A2 step 2000-25/1800-1999 ratio 0.850 boot95 [0.732, 0.991] share>=1 0.0187
+A2 step 2000-25/1950-1999 ratio 0.862 boot95 [0.719, 1.033] share>=1 0.0490
+A2 fade 1950-99/1800-1899 ratio 0.979 boot95 [0.816, 1.204] share>=1 0.4230
+A2 fade trend 1800-1999 logit slope/century -0.0144 boot95 [-0.1528, 0.1440] share<=0 0.577
+A2 fade trend 1700-1999 logit slope/century 0.0310 boot95 [-0.0789, 0.1430] share<=0 0.290
+A3 method reported 1800-1949                      n= 1897 W=  855 volc= 322 RR=1.161 poisson95=[1.061, 1.271] boot95=[1.050, 1.273]
+A3 method instrumental 1800-1949                  n=    1 W=    0 volc=   1 RR=nan poisson95=[nan, nan]
+A3 method other 1800-1949                         n=    8 W=    3 volc=   8 RR=0.849 poisson95=[0.203, 3.552]
+A3 method reported 1950-1999                      n= 1340 W=  595 volc= 269 RR=1.130 poisson95=[1.015, 1.259] boot95=[1.003, 1.266]
+A3 method instrumental 1950-1999                  n=   54 W=   24 volc=  14 RR=1.132 poisson95=[0.662, 1.936] boot95=[0.728, 1.752]
+A3 method other 1950-1999                         n=    5 W=    2 volc=   3 RR=0.943 poisson95=[0.158, 5.645]
+A3 method reported 2000-2025                      n=  796 W=  325 volc= 205 RR=0.976 poisson95=[0.848, 1.125] boot95=[0.838, 1.127]
+A3 method instrumental 2000-2025                  n=   60 W=   24 volc=  27 RR=0.943 poisson95=[0.563, 1.581] boot95=[0.599, 1.472]
+A3 methods 2000-2025: {"Observations: Aviation": 1, "Observations: Hydrophonic": 15, "Observations: Photo / Video": 4, "Observations: Reported": 796, "Observations: Satellite (infrared)": 10, "Observations: Satellite (visible)": 15, "Observations: Seismicity": 15}
+A4 same volcanoes 1800-1999 (both with 2000-2025) n= 2388 W= 1094 volc= 172 RR=1.196 poisson95=[1.104, 1.296] boot95=[1.096, 1.306]
+A4 same volcanoes 2000-2025 (both with 1800-1999) n=  803 W=  332 volc= 172 RR=0.997 poisson95=[0.867, 1.148] boot95=[0.866, 1.153]
+A4 ratio 0.834 boot95 [0.706, 0.973] share>=1 0.0100 (volcanoes 172)
+A4 same volcanoes 1950-1999 (both with 2000-2025) n= 1068 W=  473 volc= 157 RR=1.125 poisson95=[0.997, 1.269] boot95=[0.981, 1.285]
+A4 same volcanoes 2000-2025 (both with 1950-1999) n=  770 W=  314 volc= 157 RR=0.974 poisson95=[0.844, 1.125] boot95=[0.843, 1.134]
+A4 ratio 0.866 boot95 [0.711, 1.057] share>=1 0.0795 (volcanoes 157)
+A5 tropical |lat|<23.44 1800-1999                 n= 1871 W=  827 volc= 206 RR=1.121 poisson95=[1.023, 1.228] boot95=[1.012, 1.235]
+A5 extratropical 1800-1999                        n= 1434 W=  652 volc= 195 RR=1.180 poisson95=[1.063, 1.309] boot95=[1.051, 1.327]
+A5 VEI 0-1 1800-1999                              n=  877 W=  407 volc= 228 RR=1.225 poisson95=[1.073, 1.399] boot95=[1.066, 1.391]
+A5 VEI 2+ 1800-1999                               n= 2397 W= 1058 volc= 343 RR=1.118 poisson95=[1.031, 1.212] boot95=[1.031, 1.211]
+A5 VEI unknown 1800-1999                          n=   31 W=   14 volc=  25 RR=1.165 poisson95=[0.574, 2.364] boot95=[0.495, 2.426]
+A5 without top-10 volcanoes 1800-1999             n= 2699 W= 1206 volc= 391 RR=1.143 poisson95=[1.059, 1.233] boot95=[1.058, 1.234]
+A5 top-10 1800-1999: Fournaise, Piton de la 58/109; Asosan 29/81; Klyuchevskoy 24/65; Tongariro 31/59; Etna 24/55; Semeru 27/52; Tengger Caldera 26/49; Asamayama 20/46; Ruapehu 15/46; Marapi 19/44
+A5 tropical |lat|<23.44 2000-2025                 n=  557 W=  230 volc= 120 RR=0.995 poisson95=[0.841, 1.178] boot95=[0.833, 1.198]
+A5 extratropical 2000-2025                        n=  299 W=  119 volc=  87 RR=0.935 poisson95=[0.742, 1.179] boot95=[0.746, 1.160]
+A5 VEI 0-1 2000-2025                              n=  397 W=  155 volc= 132 RR=0.906 poisson95=[0.741, 1.109] boot95=[0.737, 1.087]
+A5 VEI 2+ 2000-2025                               n=  454 W=  190 volc= 157 RR=1.018 poisson95=[0.845, 1.227] boot95=[0.842, 1.229]
+A5 without top-10 volcanoes 2000-2025             n=  691 W=  282 volc= 197 RR=0.976 poisson95=[0.838, 1.135] boot95=[0.840, 1.142]
+A5 top-10 2000-2025: Fournaise, Piton de la 12/29; San Cristobal 8/21; Ulawun 4/19; Telica 4/16; Klyuchevskoy 6/15; Mayon 4/15; Poas 7/13; Bezymianny 9/13; Chikurachki 8/12; Soputan 5/12
+A6 bin 1800-1824                                  n=  113 W=   54 volc=  64 RR=1.295 poisson95=[0.895, 1.873]
+A6 bin 1825-1849                                  n=  200 W=   89 volc=  88 RR=1.134 poisson95=[0.858, 1.499]
+A6 bin 1850-1874                                  n=  283 W=  116 volc= 113 RR=0.983 poisson95=[0.775, 1.245]
+A6 bin 1875-1899                                  n=  326 W=  155 volc= 129 RR=1.282 poisson95=[1.032, 1.594]
+A6 bin 1900-1924                                  n=  446 W=  197 volc= 165 RR=1.119 poisson95=[0.929, 1.349]
+A6 bin 1925-1949                                  n=  538 W=  247 volc= 172 RR=1.201 poisson95=[1.014, 1.423]
+A6 bin 1950-1974                                  n=  728 W=  316 volc= 211 RR=1.085 poisson95=[0.937, 1.256]
+A6 bin 1975-1999                                  n=  671 W=  305 volc= 197 RR=1.179 poisson95=[1.013, 1.373]
+A6 bin 2000-2025                                  n=  856 W=  349 volc= 207 RR=0.974 poisson95=[0.850, 1.116]
+A6 decade 1950-1959                               n=  289 W=  125 volc= 124 RR=1.078 poisson95=[0.855, 1.361]
+A6 decade 1960-1969                               n=  297 W=  136 volc= 128 RR=1.195 poisson95=[0.951, 1.502]
+A6 decade 1970-1979                               n=  272 W=  116 volc= 130 RR=1.052 poisson95=[0.827, 1.338]
+A6 decade 1980-1989                               n=  283 W=  127 volc= 119 RR=1.152 poisson95=[0.911, 1.456]
+A6 decade 1990-1999                               n=  258 W=  117 volc= 126 RR=1.174 poisson95=[0.919, 1.500]
+A6 decade 2000-2009                               n=  322 W=  135 volc= 130 RR=1.021 poisson95=[0.819, 1.275]
+A6 decade 2010-2019                               n=  351 W=  133 volc= 135 RR=0.863 poisson95=[0.696, 1.071]
+A6 decade 2020-2025                               n=  183 W=   81 volc=  90 RR=1.124 poisson95=[0.839, 1.504]
+A7 Kilauea 1700-1799 n=0
+A7 Kilauea 1800-1899                              n=    4 W=    2 volc=   1 RR=1.415 poisson95=[0.199, 10.045]
+A7 Kilauea 1900-1949                              n=   11 W=    6 volc=   1 RR=1.698 poisson95=[0.518, 5.563]
+A7 Kilauea 1950-1999                              n=   20 W=   13 volc=   1 RR=2.628 poisson95=[1.048, 6.586]
+A7 Kilauea 2000-2025                              n=    5 W=    2 volc=   1 RR=0.943 poisson95=[0.158, 5.645]
+A7 Kilauea 1700-1999                              n=   35 W=   21 volc=   1 RR=2.122 poisson95=[1.079, 4.174]
+PLOT wrote cause_plot.png and cause_plot.svg
+ORDER fraction reported_only            pre n=3237 RR=1.148 | post n=796 RR=0.976 | ratio 0.850 boot95 [0.729, 0.995] share>=1 0.0198 PASS
+ORDER fraction same_volcanoes           pre n=2388 RR=1.196 | post n=803 RR=0.997 | ratio 0.834 boot95 [0.713, 0.979] share>=1 0.0130 PASS
+ORDER fraction reported_same_volcanoes  pre n=2349 RR=1.200 | post n=743 RR=1.002 | ratio 0.835 boot95 [0.712, 0.983] share>=1 0.0168 PASS
+ORDER fraction window: SURVIVES
+ORDER month    reported_only            pre n=3237 RR=1.151 | post n=796 RR=0.992 | ratio 0.862 boot95 [0.741, 1.008] share>=1 0.0320 PASS
+ORDER month    same_volcanoes           pre n=2388 RR=1.198 | post n=803 RR=1.013 | ratio 0.845 boot95 [0.726, 0.988] share>=1 0.0198 PASS
+ORDER month    reported_same_volcanoes  pre n=2349 RR=1.202 | post n=743 RR=1.019 | ratio 0.847 boot95 [0.720, 0.996] share>=1 0.0220 PASS
+ORDER month window: SURVIVES
+SENS month-window 1700-1799                         n=  232 W=   95 volc=  98 RR=0.981 poisson95=[0.755, 1.275]
+SENS month-window 1800-1899                         n=  922 W=  414 volc= 227 RR=1.153 poisson95=[1.013, 1.313]
+SENS month-window 1900-1949                         n=  984 W=  445 volc= 240 RR=1.168 poisson95=[1.030, 1.324]
+SENS month-window 1950-1999                         n= 1399 W=  622 volc= 278 RR=1.133 poisson95=[1.019, 1.259]
+SENS month-window 2000-2025                         n=  856 W=  352 volc= 207 RR=0.988 poisson95=[0.862, 1.132]
+SENS month-window 1800-1999                         n= 3305 W= 1481 volc= 401 RR=1.149 poisson95=[1.073, 1.230]
+SENS step (calendar months) 2000-25/1800-1999 ratio 0.860 boot95 [0.740, 0.994] share>=1 0.0210
+ORDER VERDICT: SURVIVES
+DONE
